@@ -4,6 +4,8 @@ import argparse
 import asyncio
 import logging
 
+from dotenv import load_dotenv
+
 from .backends import create_backend
 from .config import load_config
 from .protocol import WorkerProtocolClient
@@ -18,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 async def async_main() -> None:
     args = build_parser().parse_args()
+    load_dotenv()
     logging.basicConfig(
         level=getattr(logging, str(args.log_level).upper(), logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -37,4 +40,7 @@ async def async_main() -> None:
 
 
 def main() -> None:
-    asyncio.run(async_main())
+    try:
+        asyncio.run(async_main())
+    except KeyboardInterrupt:
+        pass

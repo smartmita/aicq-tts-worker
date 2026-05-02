@@ -14,6 +14,7 @@
 - 自动重连
 - 限制 Worker 侧并发任务数
 - 内置 `dummy` 后端，用于联调协议
+- 内置 `aliyun_cosyvoice` 后端，用于调用阿里云百炼 CosyVoice TTS
 
 ## 快速开始
 
@@ -41,18 +42,29 @@ tts:
 ```yaml
 main_app_uri: "ws://127.0.0.1:8765"
 secret_token: ""
-plugin_id: "dev.aicarus.dummy_tts"
+plugin_id: "dev.aicarus.aliyun_cosyvoice"
 protocol_version: "1.0"
 reconnect_delay_seconds: 5
 max_concurrent_tasks: 8
 
 backend:
-  name: "dummy"
+  name: "aliyun_cosyvoice"
   config:
+    api_key_env: "DASHSCOPE_API_KEY"
+    model: "cosyvoice-v3-flash"
+    voice: "longanyang"
+    format: "PCM_16000HZ_MONO_16BIT"
     sample_rate: 16000
-    channels: 1
-    bit_depth: 16
+    timeout_millis: 60000
 ```
+
+阿里云 API Key 请配置到环境变量，例如 Windows CMD：
+
+```bat
+set DASHSCOPE_API_KEY=你的 DashScope API Key
+```
+
+不要把 API Key 写入仓库配置文件。若需要使用 CosyVoice v3.5 系列，请先在阿里云侧准备声音设计或复刻音色，并把 `model` / `voice` 改成对应值。
 
 `plugin_id` 建议使用反域名格式。主程序发现同一个 `plugin_id` 重连时，会关闭旧连接并保留新连接。
 

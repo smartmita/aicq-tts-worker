@@ -6,16 +6,12 @@ reconnect_delay_seconds: 5
 max_concurrent_tasks: 8
 
 backend:
-  name: "dummy"
+  name: "aliyun_cosyvoice"
   config:
+    api_key_env: "DASHSCOPE_API_KEY"
+    model: "cosyvoice-v3-flash"
+    voice: "longanyang"
+    format: "PCM_16000HZ_MONO_16BIT"
     sample_rate: 16000
-    channels: 1
-    bit_depth: 16
-    chunk_count: 3
-    chunk_samples: 1024
-    delay_seconds: 0.25
-    llm_schema:
-      properties:
-        emotion:
-          type: "string"
-          enum: ["neutral", "happy", "sad", "angry"]
+    timeout_millis: 60000
+    chunk_size: 32768

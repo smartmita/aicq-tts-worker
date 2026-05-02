@@ -1,8 +1,12 @@
 import asyncio
 import struct
 import unittest
+from unittest.mock import patch
 
+from aicq_tts_worker import app
 from aicq_tts_worker.backends.dummy import DummyBackend
+from aicq_tts_worker.backends import create_backend
+from aicq_tts_worker.backends.aliyun_cosyvoice import AliyunCosyVoiceBackend
 from aicq_tts_worker.protocol import MAX_TASK_ID_BYTES, encode_audio_frame
 
 
@@ -33,6 +37,32 @@ class DummyBackendTests(unittest.IsolatedAsyncioTestCase):
             chunks.append(chunk)
         self.assertEqual(len(chunks), 2)
         self.assertEqual(chunks, [b"\x00" * 8, b"\x00" * 8])
+
+
+class AliyunCosyVoiceBackendTests(unittest.TestCase):
+    def test_backend_registry_creates_aliyun_cosyvoice(self) -> None:
+        backend = create_backend("aliyun_cosyvoice", {"sample_rate": 16000})
+        self.assertIsInstance(backend, AliyunCosyVoiceBackend)
+
+    def test_audio_format_is_pcm_contract(self) -> None:
+        backend = AliyunCosyVoiceBackend({"sample_rate": 16000})
+        self.assertEqual(
+            backend.audio_format,
+            {"sample_rate": 16000, "channels": 1, "bit_depth": 16},
+        )
+        self.assertEqual(backend._audio_format_name(), "PCM_16000HZ_MONO_16BIT")
+
+
+class AppTests(unittest.TestCase):
+    def test_main_swallows_keyboard_interrupt(self) -> None:
+        def raise_keyboard_interrupt(coro: asyncio.coroutines) -> None:
+            coro.close()
+            raise KeyboardInterrupt
+
+        with patch("aicq_tts_worker.app.asyncio.run", side_effect=raise_keyboard_interrupt) as run_mock:
+            app.main()
+
+        run_mock.assert_called_once()
 
 
 if __name__ == "__main__":

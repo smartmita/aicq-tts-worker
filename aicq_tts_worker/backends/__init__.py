@@ -1,7 +1,9 @@
 from .base import TTSBackend
+from .aliyun_cosyvoice import AliyunCosyVoiceBackend
 from .dummy import DummyBackend
 
 BACKENDS = {
+    "aliyun_cosyvoice": AliyunCosyVoiceBackend,
     "dummy": DummyBackend,
 }
 
@@ -14,4 +16,4 @@ def create_backend(name: str, config: dict) -> TTSBackend:
     return backend_cls(config)
 
 
-__all__ = ["TTSBackend", "DummyBackend", "create_backend"]
+__all__ = ["TTSBackend", "AliyunCosyVoiceBackend", "DummyBackend", "create_backend"]

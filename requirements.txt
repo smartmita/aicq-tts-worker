@@ -1,2 +1,4 @@
 websockets>=16.0
 PyYAML>=6.0
+dashscope>=1.23.4
+python-dotenv>=1.0
