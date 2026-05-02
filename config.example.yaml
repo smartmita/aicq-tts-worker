@@ -1,0 +1,21 @@
+main_app_uri: "ws://127.0.0.1:8765"
+secret_token: ""
+plugin_id: "dev.aicarus.dummy_tts"
+protocol_version: "1.0"
+reconnect_delay_seconds: 5
+max_concurrent_tasks: 8
+
+backend:
+  name: "dummy"
+  config:
+    sample_rate: 16000
+    channels: 1
+    bit_depth: 16
+    chunk_count: 3
+    chunk_samples: 1024
+    delay_seconds: 0.25
+    llm_schema:
+      properties:
+        emotion:
+          type: "string"
+          enum: ["neutral", "happy", "sad", "angry"]
